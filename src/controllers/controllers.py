@@ -24,3 +24,23 @@ async def create_new_user(user: schemas.UserCreate,
                             detail="Username already registered")
 
     return await user_service.create_user(db=db, user=user)
+
+
+@router.post("/{account_id}/transactions",
+             response_model=schemas.Account,
+             status_code=201)
+async def register_transaction(account_id: int,
+                               transaction_data: schemas.TransactionCreate,
+                               db: AsyncSession = Depends(get_db)):
+
+    response = await account_service.transaction_execute(
+        db=db,
+        transaction_data=transaction_data,
+        account_id=account_id
+        )
+
+    if isinstance(response, dict) and "error" in response:
+        raise HTTPException(status_code=400, detail=response["error"])
+
+    return response
+
