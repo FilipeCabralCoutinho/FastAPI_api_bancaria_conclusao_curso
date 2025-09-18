@@ -44,3 +44,25 @@ async def register_transaction(account_id: int,
 
     return response
 
+
+@router.get("/{account_id}/statement", response_model=schemas.Account)
+async def extract_display(account_id: int, db: AsyncSession = Depends(get_db)):
+    response = await account_service.get_account_by_id(db=db, id=account_id)
+
+    if not response:
+        raise HTTPException(status_code=404, detail="Conta não encontrada")
+
+    return response
+
+
+@router.post("/",
+             response_model=schemas.Account,
+             status_code=201)
+async def create_new_account(account_data: schemas.AccountCreate,
+                             db: AsyncSession = Depends(get_db)):
+
+    response = await account_service.create_account(db=db,
+                                                    account_data=account_data)
+
+    return response
+
